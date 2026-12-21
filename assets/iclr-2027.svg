@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="44" viewBox="0 0 196 44" role="img" aria-label="ICLR 2027">
+  <rect x=".5" y=".5" width="195" height="43" rx="21.5" fill="#e3f5ef" stroke="#bde4d8"/>
+  <defs><g id="laurel" fill="#008372"><path d="M20 22C10 21 3.4 12 10.4 3.3 5 13.1 11.6 20 20 22Z"/><path d="M9.2 7.2C8.8 4.2 10.5 2.6 13.4 1.4 13.6 4.2 11.5 6.2 9.2 7.2ZM7.5 11C4.6 9.1 4.4 6.6 5.3 4.2 7.9 5.6 8.2 8.3 7.5 11ZM8.7 14.9C5.1 14.6 3.3 12.4 2.7 9.9 5.8 10.2 7.9 12.3 8.7 14.9ZM11.7 18.4C8.2 19.3 5.2 17.9 3.9 15.5 7.6 14.9 9.9 16.3 11.7 18.4ZM16.2 21.1C13.1 23.1 9.8 22.4 7.8 20.6 10.8 19 13.7 19.6 16.2 21.1ZM8.9 11.5C9.1 8.3 11.4 6.6 14 6.4 13.5 9.2 11.5 10.9 8.9 11.5ZM10.6 15.5C9.8 12.7 11.3 10.7 13.4 9.6 14.1 12.5 12.3 14.2 10.6 15.5ZM14.2 18.4C11.9 16.4 12.6 13.9 14 12.2 15.7 14 15.8 16.3 14.2 18.4ZM18.2 20.3C15.9 19.1 15.3 16.6 16.1 14.8 18.4 15.9 19.2 18 18.2 20.3Z"/></g></defs>
+  <use href="#laurel" transform="translate(13 7) scale(1.28)"/>
+  <use href="#laurel" transform="translate(183 7) scale(-1.28 1.28)"/>
+  <text x="99" y="29" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" letter-spacing="1.5" fill="#006b5d">ICLR 2027</text>
+</svg>

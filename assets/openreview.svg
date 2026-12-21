@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="40" viewBox="0 -3 136 40" role="img" aria-label="OpenReview">
+  <rect x=".5" y=".5" width="135" height="33" rx="16.5" fill="#1b2e38" stroke="#1b2e38"/>
+  <g transform="translate(14 8) scale(.75)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 3H5v18h14V9zM13 3v6h6M8.5 13h7M8.5 17h5"/>
+  </g>
+  <text x="80" y="22" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">OpenReview</text>
+</svg>

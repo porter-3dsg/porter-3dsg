@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="40" viewBox="0 -3 124 40" role="img" aria-label="HomePage">
+  <rect x=".5" y=".5" width="123" height="33" rx="16.5" fill="#007d6d" stroke="#007d6d"/>
+  <g transform="translate(14 8) scale(.75)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+  </g>
+  <text x="74" y="22" text-anchor="middle" fill="#fff" font-family="Arial, Helvetica, 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif" font-size="14" font-weight="600">HomePage</text>
+</svg>
