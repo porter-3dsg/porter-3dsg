@@ -3,6 +3,7 @@
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
+import runpy
 import sys
 from urllib.error import HTTPError
 
@@ -10,7 +11,15 @@ import pytest
 
 pytest.importorskip("yaml")
 
-from experiments.exp2 import __main__ as cli
+from experiments.exp2.cg import __main__ as cli
+
+
+@pytest.mark.parametrize("entry", ["__main__", "prepare", "verify"])
+def test_legacy_entry_points_use_cg(entry, monkeypatch):
+    calls = []
+    monkeypatch.setattr(f"experiments.exp2.cg.{entry}.main", lambda: calls.append(entry))
+    runpy.run_module(f"experiments.exp2.{entry}", run_name="__main__")
+    assert calls == [entry]
 
 
 def test_download_fetches_four_inputs_then_uses_cache(tmp_path, monkeypatch):

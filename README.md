@@ -148,7 +148,7 @@ See `results/exp1/rg/g10/table.md`. PORTER plans independently at each query wit
 
 ### Experiment 2: Residency under Progressive Compression (Fig. 2)
 
-On 25 Tier 3 tasks, [five policies](experiments/exp2/policies.py) start from the same frozen ConceptGraphs maps. Only the offloading order changes. We measure mRecall@3 relative to Keep-All as the fraction of payload bytes offloaded increases.
+On 25 Tier 3 tasks, [five policies](experiments/exp2/cg/policies.py) start from the same frozen ConceptGraphs maps. Only the offloading order changes. We measure mRecall@3 relative to Keep-All as the fraction of payload bytes offloaded increases. [Experiment 2 protocol →](experiments/exp2/README.md)
 
 <p align="center">
   <a href="./assets/fig2.png"><img src="./assets/fig2.png" width="100%" alt="Figure 2: Relative mRecall@3 versus payload bytes offloaded for PORTER and four baselines."></a>
@@ -162,14 +162,14 @@ Skip mapping with [`porter-fig2-v1.zip`](https://github.com/porter-3dsg/porter-3
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m experiments.exp2 --download
+python -m experiments.exp2.cg --download
 ```
 
-Find `fig2.pdf`, `fig2.png` and the CSVs in `results/exp2/`. [Offline setup, evaluation protocol and results →](experiments/exp2/README.md)
+Find `fig2.pdf`, `fig2.png` and the CSVs in `results/exp2/`. [Offline setup, evaluation protocol and results →](experiments/exp2/cg/README.md)
 
 #### Rebuild from RGB-D
 
-Optional: run [ConceptGraphs](https://github.com/concept-graphs/concept-graphs) on JITOMA-Bench and convert its output outside this repository. PORTER then [packages and evaluates the maps](experiments/exp2/README.md#rebuilding-the-maps).
+Optional: run [ConceptGraphs](https://github.com/concept-graphs/concept-graphs) on JITOMA-Bench and convert its output outside this repository. PORTER then [packages and evaluates the maps](experiments/exp2/cg/README.md#rebuilding-the-maps).
 
 ## Citation
 

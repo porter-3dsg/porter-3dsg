@@ -5,11 +5,11 @@ import pytest
 
 pytest.importorskip("yaml")
 
-from experiments.exp2.geometry import Box3D, approximate_iou_3d
-from experiments.exp2.metric import match_recall, recall_curve
-from experiments.exp2.report import aggregate
-from experiments.exp2.sweep import Curve
-from experiments.exp2 import POLICIES
+from experiments.exp2.cg import POLICIES
+from experiments.exp2.cg.geometry import Box3D, approximate_iou_3d
+from experiments.exp2.cg.metric import match_recall, recall_curve
+from experiments.exp2.cg.report import aggregate
+from experiments.exp2.cg.sweep import Curve
 
 
 def test_actual_byte_breakpoints():

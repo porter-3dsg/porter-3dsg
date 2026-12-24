@@ -148,7 +148,7 @@ python -m experiments.exp1.rg --download
 
 ### 实验 2：渐进压缩下的驻留决策（图 2）
 
-在 Tier 3 的 25 个任务中，[五种策略](experiments/exp2/policies.py)从相同的冻结 ConceptGraphs 地图出发，仅改变载荷卸载顺序。随着卸载字节比例增加，我们评估各策略相对于 Keep-All 的 mRecall@3。
+在 Tier 3 的 25 个任务中，[五种策略](experiments/exp2/cg/policies.py)从相同的冻结 ConceptGraphs 地图出发，仅改变载荷卸载顺序。随着卸载字节比例增加，我们评估各策略相对于 Keep-All 的 mRecall@3。[实验 2 设置 →](experiments/exp2/README.zh-CN.md)
 
 <p align="center">
   <a href="./assets/fig2.png"><img src="./assets/fig2.png" width="100%" alt="图 2：PORTER 与四种基线在不同载荷字节卸载比例下的相对 mRecall@3。"></a>
@@ -162,14 +162,14 @@ python -m experiments.exp1.rg --download
 
 ```bash
 export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
-python -m experiments.exp2 --download
+python -m experiments.exp2.cg --download
 ```
 
-输出的 `fig2.pdf`、`fig2.png` 和 CSV 表格保存在 `results/exp2/`。[离线复现、评估协议与完整结果 →](experiments/exp2/README.zh-CN.md)
+输出的 `fig2.pdf`、`fig2.png` 和 CSV 表格保存在 `results/exp2/`。[离线复现、评估协议与完整结果 →](experiments/exp2/cg/README.zh-CN.md)
 
 #### 从 RGB-D 重新建图
 
-可选：先用 [ConceptGraphs](https://github.com/concept-graphs/concept-graphs) 在 JITOMA-Bench 上建图，自行转换输出格式，再用 PORTER [打包和评测](experiments/exp2/README.zh-CN.md#重新建图)。
+可选：先用 [ConceptGraphs](https://github.com/concept-graphs/concept-graphs) 在 JITOMA-Bench 上建图，自行转换输出格式，再用 PORTER [打包和评测](experiments/exp2/cg/README.zh-CN.md#重新建图)。
 
 ## 引用
 
