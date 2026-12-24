@@ -1,0 +1,57 @@
+repositories:
+  catkin_simple:
+    type: git
+    url: https://github.com/catkin/catkin_simple.git
+    version: 0e62848b12da76c8cc58a1add42b4f894d1ac21e
+  config_utilities:
+    type: git
+    url: https://github.com/ntnu-arl/config_utilities.git
+    version: 1378c37c5bcb882f5b8605a42b48890582956f96
+  hydra_ros:
+    type: git
+    url: https://github.com/ntnu-arl/reasoning_hydra_ros.git
+    version: 318b0f45ca41cf574d4d423d801c34a2f5dda44b
+  interactive_markers:
+    type: git
+    url: https://github.com/ros-visualization/interactive_markers.git
+    version: 51e6b1c83c376affacad897fa9c6f723ea2c6cd5
+  kimera_pgmo:
+    type: git
+    url: https://github.com/ntnu-arl/kimera_pgmo.git
+    version: 8cda337200ef84f995e0e7f9e4f09826e79f620a
+  kimera_rpgo:
+    type: git
+    url: https://github.com/MIT-SPARK/Kimera-RPGO.git
+    version: d28b4df0570d642a2bb00e511344ce1110f87519
+  mesh_rviz_plugins:
+    type: git
+    url: https://github.com/MIT-SPARK/mesh_rviz_plugins.git
+    version: 2ad232270b5728522fd504d5c337ed5e43bf46cf
+  pose_graph_tools:
+    type: git
+    url: https://github.com/MIT-SPARK/pose_graph_tools.git
+    version: dbc893f918b06893d76fe9269e27ae56aaba4966
+  reasoning_hydra:
+    type: git
+    url: https://github.com/ntnu-arl/reasoning_hydra.git
+    version: 106f6054ed694bde6a22e28cb2d5214f8dc616bf
+  semantic_inference:
+    type: git
+    url: https://github.com/ntnu-arl/semantic_inference_ros.git
+    version: 07231f38a00ab992cdbc38b80f4f328935206c98
+  spark_dsg:
+    type: git
+    url: https://github.com/ntnu-arl/reasoning_Spark-DSG.git
+    version: cb4d24d36d5ca83202da8105cf5c00be2ec7c562
+  spatial_hash:
+    type: git
+    url: https://github.com/MIT-SPARK/Spatial-Hash.git
+    version: 8045892f34978d78870d806a50f8e5aefdbe52fc
+  teaser_plusplus:
+    type: git
+    url: https://github.com/MIT-SPARK/TEASER-plusplus.git
+    version: 52a9c52ee7d4c838c5e8a75458c33178be5bfb70
+  vision_msgs:
+    type: git
+    url: https://github.com/ros-perception/vision_msgs.git
+    version: 0c916da414830456bd7d011af08ba150d1dc5627

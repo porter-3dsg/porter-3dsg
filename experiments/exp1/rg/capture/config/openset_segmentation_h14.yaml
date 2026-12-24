@@ -1,0 +1,31 @@
+---
+segmentation:
+  type: yoloe
+  confidence: 0.25
+  iou: 0.85
+  output_size: 1280
+  verbose: false
+refinement:
+  dilate_masks: true
+clip_model:
+  type: open_clip
+  model_name: ViT-H-14
+  model_path: ""
+  tokenizer_name: ViT-H-14
+  pretrained: /path/to/open_clip_model.safetensors
+# controls pixel-aligned features
+use_dense: false
+dense_ratio: 0.9
+max_batch: 30
+max_batch_vlm: 6
+text_embeddings: True
+box_embeddings: False
+mask_embeddings: True
+text_embeddings_weight: 0.9
+box_embeddings_weight: 0.0
+mask_embeddings_weight: 0.1
+cuda: True
+verbose: False
+dense_representation_radius_m: 7.0
+min_depth: 0.05
+pub_detections: True

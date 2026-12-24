@@ -30,6 +30,7 @@
   - [小测试](#小测试)
 - [实验](#实验)
   - [实验 1：跨建图系统的驻留管理（表 1）](#实验-1跨建图系统的驻留管理表-1)
+    - [快速复现 ReasoningGraph 的两行结果](#快速复现-reasoninggraph-的两行结果)
   - [实验 2：渐进压缩下的驻留决策（图 2）](#实验-2渐进压缩下的驻留决策图-2)
     - [快速复现图 2](#快速复现图-2)
     - [从 RGB-D 重新建图](#从-rgb-d-重新建图)
@@ -39,7 +40,7 @@
 
 在仓库根目录按需选择一种方式：
 
-1. **安装核心库。** 在 Python 3.10+ 环境中执行 `python -m pip install .`，运行时仅依赖 NumPy。
+1. **安装核心库。** 在 Python 3.10+ 环境中执行 `python -m pip install .`。核心库和 [ReasoningGraph 快速复现](#快速复现-reasoninggraph-的两行结果)均只依赖 NumPy。
 2. **[小测试](#小测试)和[快速复现图 2](#快速复现图-2)。** 两者可以共用一个独立的 [Conda 环境](environment.yml)。如果只跑小测试，安装核心库即可。
 
    ```bash
@@ -120,7 +121,7 @@ print(plan.evict_only_ids)    # ()
 
 ### 实验 1：跨建图系统的驻留管理（表 1）
 
-在 Tier 2 的 35 个任务中，四种建图系统分别沿相同轨迹运行，对比接入 PORTER 前后的物体定位精度、本地驻留载荷数量和平均每帧耗时（TPF）。切换任务时不重置场景记忆。[实验 1 设置 →](experiments/exp1/README.zh-CN.md)
+表 1 对比四种建图系统在相同轨迹上接入 PORTER 前后的表现，涵盖 35 个 Tier 2 任务。指标包括物体定位精度、本地驻留载荷数量和平均每帧耗时（TPF）。[实验 1 设置 →](experiments/exp1/README.zh-CN.md)
 
 <p align="center">
   <a href="./assets/table1.png"><img src="./assets/table1.png" width="100%" alt="表 1：四种三维场景图建图系统在三个场景中接入 PORTER 前后的物体定位精度与效率。"></a>
@@ -134,6 +135,16 @@ print(plan.evict_only_ids)    # ()
 | [ReasoningGraph](https://github.com/ntnu-arl/reasoning_hydra) | 在分层场景图中建模物体关系，支持任务推理。 |
 | [Clio](https://github.com/MIT-SPARK/Clio) | 根据任务需求聚合物体片段并划分语义区域。 |
 | [DAAAM](https://github.com/MIT-SPARK/DAAAM) | 在动态场景图中持续跟踪物体并生成语义描述。 |
+
+#### 快速复现 ReasoningGraph 的两行结果
+
+完成[环境配置](#环境配置)后，在仓库根目录运行以下命令，自动下载[预计算输入](https://github.com/porter-3dsg/porter-3dsg/releases/download/v1.1/porter-exp1-rg-v1.zip)（30.7 MiB），在 CPU 上核验表 1 的两行 ReasoningGraph 结果：
+
+```bash
+python -m experiments.exp1.rg --download
+```
+
+结果保存在 `results/exp1/rg/g10/table.md`。每次查询都基于截至该帧的观测独立规划驻留集合。Peak 为离线估计值，两行共用同一次建图实测的 TPF。[回放细节与从 RGB-D 开始的完整流程 →](experiments/exp1/rg/README.zh-CN.md)
 
 ### 实验 2：渐进压缩下的驻留决策（图 2）
 

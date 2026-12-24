@@ -1,0 +1,2 @@
+# Blank context lines (including the last line of a hunk) must keep their space prefix.
+patches/*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof

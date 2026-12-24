@@ -1,0 +1,12 @@
+diff --git a/config_utilities/src/visitor.cpp b/config_utilities/src/visitor.cpp
+index 49aaadc..3b5c86b 100644
+--- a/config_utilities/src/visitor.cpp
++++ b/config_utilities/src/visitor.cpp
+@@ -36,6 +36,7 @@
+ #include "config_utilities/internal/visitor.h"
+ 
+ #include <stdexcept>
++#include <optional>
+ 
+ #include "config_utilities/internal/yaml_utils.h"
+ #include "config_utilities/settings.h"

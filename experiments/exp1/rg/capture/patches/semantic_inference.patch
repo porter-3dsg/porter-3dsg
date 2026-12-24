@@ -1,0 +1,254 @@
+diff --git a/semantic_inference/src/model.cpp b/semantic_inference/src/model.cpp
+index c104eb2..e891e44 100644
+--- a/semantic_inference/src/model.cpp
++++ b/semantic_inference/src/model.cpp
+@@ -33,6 +33,7 @@
+ 
+ #include <config_utilities/validation.h>
+ #include <cuda_runtime_api.h>
++#include <optional>
+ 
+ #include "semantic_inference/logging.h"
+ 
+diff --git a/semantic_inference/src/model.h b/semantic_inference/src/model.h
+index 3c60409..200ebce 100644
+--- a/semantic_inference/src/model.h
++++ b/semantic_inference/src/model.h
+@@ -32,6 +32,7 @@
+ #pragma once
+ #include <map>
+ #include <memory>
++#include <optional>
+ 
+ #include "semantic_inference/model_config.h"
+ #include "semantic_inference/segmenter.h"
+diff --git a/semantic_inference/src/trt_utilities.h b/semantic_inference/src/trt_utilities.h
+index 90cc621..ecd01d5 100644
+--- a/semantic_inference/src/trt_utilities.h
++++ b/semantic_inference/src/trt_utilities.h
+@@ -37,6 +37,7 @@
+ #include <numeric>
+ #include <opencv2/core/mat.hpp>
+ #include <string>
++#include <optional>
+ 
+ namespace semantic_inference {
+ 
+diff --git a/semantic_inference_python/src/semantic_inference_python/models/openset_segmenter.py b/semantic_inference_python/src/semantic_inference_python/models/openset_segmenter.py
+index f901ab2..b8eaa78 100644
+--- a/semantic_inference_python/src/semantic_inference_python/models/openset_segmenter.py
++++ b/semantic_inference_python/src/semantic_inference_python/models/openset_segmenter.py
+@@ -60,6 +60,7 @@ import supervision as sv
+ from typing import Any, List
+ from supervision.draw.color import ColorPalette
+ from dataclasses import dataclass, field
++import os
+ import time
+ import rospy
+ 
+@@ -311,6 +312,21 @@ class OpensetSegmenter(nn.Module):
+ 
+     def encode(self, img, depth, masks, boxes, labels, feature_image, panoptic_image):
+         """Compute language embeddings for each segment."""
++        _funnel = os.environ.get("SEG_DEBUG_FUNNEL") == "1"
++
++        def _hist(ids):
++            c = {}
++            for i in ids:
++                if isinstance(i, torch.Tensor):
++                    i = i.item()
++                name = (
++                    self.id_to_name.get(int(i), str(int(i)))
++                    if self.id_to_name is not None
++                    else str(int(i))
++                )
++                c[name] = c.get(name, 0) + 1
++            return c
++
+         start_time = time.time()
+         img = img.permute((2, 0, 1))
+ 
+@@ -337,6 +353,11 @@ class OpensetSegmenter(nn.Module):
+                 object_masks.append(masks[i])
+                 object_boxes.append(boxes[i])
+                 object_labels.append(label)
++        if _funnel:
++            rospy.loginfo(
++                "[FUNNEL] raw=%d %s | passed_depth_wl=%d %s"
++                % (len(labels), _hist(labels), len(object_labels), _hist(object_labels))
++            )
+         if len(object_masks) == 0:
+             return Results(
+                 None,
+@@ -374,6 +395,17 @@ class OpensetSegmenter(nn.Module):
+                     patch_boxes.shape[0], self.config.max_batch, replace=False
+                 )
+             ).to(self.device)
++            if _funnel:
++                chosen = set(choice.tolist())
++                dropped = [
++                    object_labels[j]
++                    for j in range(len(object_labels))
++                    if j not in chosen
++                ]
++                rospy.loginfo(
++                    "[FUNNEL] max_batch drop %d/%d: %s"
++                    % (len(dropped), len(object_labels), _hist(dropped))
++                )
+             object_labels = (
+                 torch.stack(object_labels)[choice]
+                 if object_labels is not None
+diff --git a/semantic_inference_ros/app/openset_segmentation_node b/semantic_inference_ros/app/openset_segmentation_node
+index 5e8c4bf..a389527 100755
+--- a/semantic_inference_ros/app/openset_segmentation_node
++++ b/semantic_inference_ros/app/openset_segmentation_node
+@@ -2,6 +2,9 @@
+ """Node that runs openset segmentation."""
+ from dataclasses import dataclass, field
+ 
++import json
++import os
++
+ import rospy
+ import time
+ import semantic_inference_python.models as models
+@@ -42,7 +45,12 @@ class OpensetSegmentationNode:
+         device = models.default_device(self.config.model.cuda)
+         self._recolor = semantic_inference_ros.Recolor(self.config.recolor)
+         id_to_name = {v: k for k, v in self._recolor.name_to_id.items()}
++        self.id_to_name = id_to_name
+         self._model = models.OpensetSegmenter(self.config.model, id_to_name)
++        dump_path = os.environ.get("SEG_DEBUG_DUMP")
++        self._dump_fh = open(dump_path, "w") if dump_path else None
++        if self._dump_fh is not None:
++            rospy.loginfo(f"[DUMP] writing per-object detections to {dump_path}")
+         self._model.to_device(device)
+         self.map1 = None
+         self.map2 = None
+@@ -82,6 +90,7 @@ class OpensetSegmentationNode:
+         K = np.array(msg.K).reshape((3, 3))
+         D = np.array(msg.D)
+         image_size = (msg.width, msg.height)
++        self.K = K
+ 
+         self.map1, self.map2 = cv2.initUndistortRectifyMap(
+             K, D, None, K, image_size, cv2.CV_16SC2
+@@ -92,6 +101,84 @@ class OpensetSegmentationNode:
+         # Unsubscribe to save resources
+         self._camera_info_sub.unregister()
+ 
++    def _dump_detections(self, header, depth, ret):
++        """Dump per-object camera-frame AABB + CLIP feature as JSONL.
++
++        Feeds the offline detection-driven object injection; only active when
++        SEG_DEBUG_DUMP is set (inert otherwise).
++        """
++        if ret is None or ret.labels is None or len(ret.labels) == 0:
++            return
++        K = self.K
++        fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
++        labels = ret.labels.numpy()
++        feats = ret.features.numpy()
++        masks = ret.masks.numpy()
++        # mask-only (visual) CLIP embeddings: same encoder call as encode(),
++        # recomputed from the stored padded masked patches so downstream
++        # retrieval can rank instances by appearance instead of class text
++        mask_feats = None
++        try:
++            mp = getattr(ret, "masked_patches", None)
++            if mp is not None and len(mp) >= len(labels):
++                with torch.no_grad():
++                    mask_feats = (
++                        self._model.encoder(
++                            mp[: len(labels)].to(self._model.device)
++                        )
++                        .detach()
++                        .cpu()
++                        .numpy()
++                    )
++        except Exception as exc:  # keep dumping even if the extra pass fails
++            rospy.logwarn_throttle(30.0, f"[DUMP] mask embedding failed: {exc}")
++        stamp = header.stamp.to_sec()
++        for i in range(len(labels)):
++            label = int(labels[i])
++            name = (
++                self.id_to_name.get(label, str(label))
++                if self.id_to_name is not None
++                else str(label)
++            )
++            vv, uu = np.nonzero(masks[i].astype(bool))
++            if vv.size < 10:
++                continue
++            z = depth[vv, uu].astype(np.float64)
++            ok = z > 0.01
++            if int(ok.sum()) < 10:
++                continue
++            z = z[ok]
++            uu = uu[ok]
++            vv = vv[ok]
++            pts = np.stack([(uu - cx) * z / fx, (vv - cy) * z / fy, z], axis=1)
++            p5 = np.percentile(pts, 5, axis=0)
++            p95 = np.percentile(pts, 95, axis=0)
++            # PCA oriented box in camera frame: keeps the thin axis thin
++            # (a camera-axis AABB mixes long dimensions into depth)
++            pc = np.median(pts, axis=0)
++            cov = np.cov((pts - pc).T)
++            evals, evecs = np.linalg.eigh(cov)
++            axes = evecs[:, np.argsort(evals)[::-1]]  # columns: principal axes
++            proj = (pts - pc) @ axes
++            lo = np.percentile(proj, 5, axis=0)
++            hi = np.percentile(proj, 95, axis=0)
++            p_center = pc + axes @ ((lo + hi) / 2.0)
++            rec = {
++                "t": stamp,
++                "n": name,
++                "c": [round(float(v), 4) for v in (p5 + p95) * 0.5],
++                "e": [round(float(v), 4) for v in p95 - p5],
++                "p_c": [round(float(v), 4) for v in p_center],
++                "p_axes": [round(float(v), 5) for v in axes.reshape(-1)],
++                "p_e": [round(float(v), 4) for v in hi - lo],
++                "px": int(uu.size),
++                "f": [round(float(v), 4) for v in feats[i]],
++            }
++            if mask_feats is not None:
++                rec["fm"] = [round(float(v), 4) for v in mask_feats[i]]
++            self._dump_fh.write(json.dumps(rec) + "\n")
++        self._dump_fh.flush()
++
+     def _spin_once(self, header, img: np.ndarray, depth: np.ndarray):
+         start_time = time.time()
+         if self.map1 is None or self.map2 is None:
+@@ -113,6 +200,9 @@ class OpensetSegmentationNode:
+             ret, debug_img = self._model.segment(
+                 img, depth, colors=self._recolor.get_colorpalette(), is_rgb_order=True
+             )
++
++        if self._dump_fh is not None:
++            self._dump_detections(header, depth, ret)
+         if self.config.print_inference_time:
+             rospy.loginfo(
+                 f"[Open vocabulary node] Inference time for image {header.seq}: {(time.time() - start_time) * 1000:.3f} ms"
+diff --git a/semantic_inference_ros/include/semantic_inference_ros/output_publisher.h b/semantic_inference_ros/include/semantic_inference_ros/output_publisher.h
+index 5cfd12d..05032d7 100644
+--- a/semantic_inference_ros/include/semantic_inference_ros/output_publisher.h
++++ b/semantic_inference_ros/include/semantic_inference_ros/output_publisher.h
+@@ -47,6 +47,7 @@
+ #include <semantic_inference_msgs/FeatureVectorStamped.h>
+ 
+ #include <opencv2/imgproc.hpp>
++#include <optional>
+ 
+ namespace semantic_inference {
+ 
+diff --git a/semantic_inference_ros/src/output_publisher.cpp b/semantic_inference_ros/src/output_publisher.cpp
+index 663b2cc..3349b00 100644
+--- a/semantic_inference_ros/src/output_publisher.cpp
++++ b/semantic_inference_ros/src/output_publisher.cpp
+@@ -45,6 +45,7 @@
+ #include <config_utilities/validation.h>
+ #include <semantic_inference/image_utilities.h>
+ #include <semantic_inference/logging.h>
++#include <optional>
+ 
+ namespace semantic_inference {
+ 

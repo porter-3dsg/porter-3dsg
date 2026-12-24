@@ -1,0 +1,99 @@
+diff --git a/kimera_pgmo/include/kimera_pgmo/compression/delta_compression.h b/kimera_pgmo/include/kimera_pgmo/compression/delta_compression.h
+index bc70b84..1172f35 100644
+--- a/kimera_pgmo/include/kimera_pgmo/compression/delta_compression.h
++++ b/kimera_pgmo/include/kimera_pgmo/compression/delta_compression.h
+@@ -9,6 +9,7 @@
+ #include <memory>
+ #include <set>
+ #include <vector>
++#include <optional>
+ 
+ #include "kimera_pgmo/hashing.h"
+ #include "kimera_pgmo/mesh_delta.h"
+diff --git a/kimera_pgmo/include/kimera_pgmo/mesh_types.h b/kimera_pgmo/include/kimera_pgmo/mesh_types.h
+index 3fa46b3..38cbc29 100644
+--- a/kimera_pgmo/include/kimera_pgmo/mesh_types.h
++++ b/kimera_pgmo/include/kimera_pgmo/mesh_types.h
+@@ -9,6 +9,7 @@
+ #include <array>
+ #include <cstdint>
+ #include <unordered_map>
++#include <optional>
+ 
+ namespace kimera_pgmo {
+ namespace traits {
+diff --git a/kimera_pgmo/src/compression/delta_compression.cpp b/kimera_pgmo/src/compression/delta_compression.cpp
+index 2601e21..eb46c33 100644
+--- a/kimera_pgmo/src/compression/delta_compression.cpp
++++ b/kimera_pgmo/src/compression/delta_compression.cpp
+@@ -7,6 +7,7 @@
+ #include "kimera_pgmo/compression/delta_compression.h"
+ 
+ #include <iterator>
++#include <optional>
+ 
+ #include "kimera_pgmo/utils/common_functions.h"
+ 
+diff --git a/kimera_pgmo/src/deformation_graph.cpp b/kimera_pgmo/src/deformation_graph.cpp
+index 32dbaa6..e8ed615 100644
+--- a/kimera_pgmo/src/deformation_graph.cpp
++++ b/kimera_pgmo/src/deformation_graph.cpp
+@@ -17,6 +17,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <numeric>
++#include <optional>
+ 
+ #include "kimera_pgmo/pcl_mesh_traits.h"
+ 
+diff --git a/kimera_pgmo/src/mesh_delta.cpp b/kimera_pgmo/src/mesh_delta.cpp
+index b7add90..ee74b40 100644
+--- a/kimera_pgmo/src/mesh_delta.cpp
++++ b/kimera_pgmo/src/mesh_delta.cpp
+@@ -7,6 +7,7 @@
+ #include "kimera_pgmo/mesh_delta.h"
+ 
+ #include <numeric>
++#include <optional>
+ 
+ namespace kimera_pgmo {
+ 
+diff --git a/kimera_pgmo/src/utils/common_functions.cpp b/kimera_pgmo/src/utils/common_functions.cpp
+index 216f170..8b880aa 100644
+--- a/kimera_pgmo/src/utils/common_functions.cpp
++++ b/kimera_pgmo/src/utils/common_functions.cpp
+@@ -153,8 +153,8 @@ void AppendMesh(pcl::PointCloud<pcl::PointXYZRGBA>::Ptr mesh_vertices,
+ }
+ 
+ bool PolygonsEqual(const pcl::Vertices& p1, const pcl::Vertices& p2) {
+-  std::vector<uint32_t> p1_v = p1.vertices;
+-  std::vector<uint32_t> p2_v = p2.vertices;
++  auto p1_v = p1.vertices;
++  auto p2_v = p2.vertices;
+   if (p1_v.size() != p2_v.size()) return false;
+   for (size_t i = 0; i < p1_v.size(); i++) {
+     std::rotate(p1_v.begin(), p1_v.begin() + 1, p1_v.end());
+diff --git a/kimera_pgmo_ros/include/kimera_pgmo_ros/conversion/mesh_conversion.h b/kimera_pgmo_ros/include/kimera_pgmo_ros/conversion/mesh_conversion.h
+index 6163d9d..f9d9b8b 100644
+--- a/kimera_pgmo_ros/include/kimera_pgmo_ros/conversion/mesh_conversion.h
++++ b/kimera_pgmo_ros/include/kimera_pgmo_ros/conversion/mesh_conversion.h
+@@ -12,6 +12,7 @@
+ #include <pcl/PolygonMesh.h>
+ #include <pcl/point_cloud.h>
+ #include <pcl/point_types.h>
++#include <optional>
+ 
+ namespace kimera_pgmo::conversions {
+ 
+diff --git a/kimera_pgmo_rviz/src/tf_event_buffer.cpp b/kimera_pgmo_rviz/src/tf_event_buffer.cpp
+index 89c32db..1426b5c 100644
+--- a/kimera_pgmo_rviz/src/tf_event_buffer.cpp
++++ b/kimera_pgmo_rviz/src/tf_event_buffer.cpp
+@@ -6,6 +6,7 @@
+ #include <functional>
+ #include <memory>
+ #include <unordered_map>
++#include <optional>
+ 
+ namespace kimera_pgmo {
+ 

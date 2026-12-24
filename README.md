@@ -30,6 +30,7 @@ A robot’s observations grow over time, but its onboard memory is finite. **POR
   - [Small Test](#small-test)
 - [Experiment](#experiment)
   - [Experiment 1: Construction-Agnostic Residency (Table 1)](#experiment-1-construction-agnostic-residency-table-1)
+    - [Quick Reproduction of the ReasoningGraph Rows](#quick-reproduction-of-the-reasoninggraph-rows)
   - [Experiment 2: Residency under Progressive Compression (Fig. 2)](#experiment-2-residency-under-progressive-compression-fig-2)
     - [Quick Reproduction of Fig. 2](#quick-reproduction-of-fig-2)
     - [Rebuild from RGB-D](#rebuild-from-rgb-d)
@@ -39,7 +40,7 @@ A robot’s observations grow over time, but its onboard memory is finite. **POR
 
 Choose one path from the repository root:
 
-1. **Core library.** Run `python -m pip install .` with Python 3.10+. The only runtime dependency is NumPy.
+1. **Core library.** Run `python -m pip install .` with Python 3.10+. NumPy is the only runtime dependency, including for the [ReasoningGraph replay](#quick-reproduction-of-the-reasoninggraph-rows).
 2. **[Small test](#small-test) and [quick Fig. 2 reproduction](#quick-reproduction-of-fig-2).** Use an isolated [Conda environment](environment.yml) for both. The small test alone needs only the core library.
 
    ```bash
@@ -120,7 +121,7 @@ Only pushes without a remote copy need an upload. If the sofa already has a vali
 
 ### Experiment 1: Construction-Agnostic Residency (Table 1)
 
-Across 35 Tier 2 tasks, each builder runs with and without PORTER on the same trajectories. Scene memory persists across task switches. We measure grounding accuracy, the number of locally resident payloads and time per frame (TPF). [Experiment 1 protocol →](experiments/exp1/README.md)
+Table 1 compares four builders with and without PORTER on the same trajectories across 35 Tier 2 tasks. We report grounding accuracy, the number of locally resident payloads and time per frame (TPF). [Experiment 1 protocol →](experiments/exp1/README.md)
 
 <p align="center">
   <a href="./assets/table1.png"><img src="./assets/table1.png" width="100%" alt="Table 1: Grounding accuracy and efficiency of four 3DSG builders with and without PORTER across three scenes."></a>
@@ -134,6 +135,16 @@ Across 35 Tier 2 tasks, each builder runs with and without PORTER on the same tr
 | [ReasoningGraph](https://github.com/ntnu-arl/reasoning_hydra) | Models object relationships in a hierarchical scene graph for task reasoning. |
 | [Clio](https://github.com/MIT-SPARK/Clio) | Groups object primitives and regions according to the task. |
 | [DAAAM](https://github.com/MIT-SPARK/DAAAM) | Tracks and describes objects over time in a dynamic scene graph. |
+
+#### Quick Reproduction of the ReasoningGraph Rows
+
+After [setup](#setup), run this from the repository root to download the [precomputed inputs](https://github.com/porter-3dsg/porter-3dsg/releases/download/v1.1/porter-exp1-rg-v1.zip) (30.7 MiB) and verify both ReasoningGraph rows on CPU:
+
+```bash
+python -m experiments.exp1.rg --download
+```
+
+See `results/exp1/rg/g10/table.md`. The replay plans independently at each query using observations up to that frame. Peak is estimated offline; both rows use the same recorded mapping TPF. [Replay details and full RGB-D workflow →](experiments/exp1/rg/README.md)
 
 ### Experiment 2: Residency under Progressive Compression (Fig. 2)
 

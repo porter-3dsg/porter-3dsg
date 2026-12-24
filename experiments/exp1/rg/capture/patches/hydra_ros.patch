@@ -1,0 +1,128 @@
+diff --git a/hydra_ros/CMakeLists.txt b/hydra_ros/CMakeLists.txt
+index e484720..ccbb8a6 100644
+--- a/hydra_ros/CMakeLists.txt
++++ b/hydra_ros/CMakeLists.txt
+@@ -6,10 +6,6 @@ set(CMAKE_CXX_STANDARD 17)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ set(CMAKE_CXX_EXTENSIONS OFF)
+ 
+-find_package(OpenCV REQUIRED COMPONENTS core imgproc)
+-find_package(hydra REQUIRED)
+-find_package(PCL REQUIRED)
+-find_package(gflags REQUIRED)
+ find_package(
+   catkin REQUIRED
+   COMPONENTS cv_bridge
+@@ -30,6 +26,10 @@ find_package(
+              pose_graph_tools_ros
+              pose_graph_tools_msgs
+ )
++find_package(OpenCV REQUIRED COMPONENTS core imgproc)
++find_package(hydra REQUIRED)
++find_package(PCL REQUIRED)
++find_package(gflags REQUIRED)
+ 
+ catkin_python_setup()
+ 
+diff --git a/hydra_ros/include/hydra_ros/visualizer/gt_region_plugin.h b/hydra_ros/include/hydra_ros/visualizer/gt_region_plugin.h
+index 6c4988b..490e33b 100644
+--- a/hydra_ros/include/hydra_ros/visualizer/gt_region_plugin.h
++++ b/hydra_ros/include/hydra_ros/visualizer/gt_region_plugin.h
+@@ -39,6 +39,7 @@
+ #include <map>
+ #include <string>
+ #include <vector>
++#include <optional>
+ 
+ #include "hydra_ros/visualizer/dsg_visualizer_plugin.h"
+ 
+diff --git a/hydra_ros/launch/static_tfs/robot_record_tfs.xml b/hydra_ros/launch/static_tfs/robot_record_tfs.xml
+index 87610eb..6a2d124 100644
+--- a/hydra_ros/launch/static_tfs/robot_record_tfs.xml
++++ b/hydra_ros/launch/static_tfs/robot_record_tfs.xml
+@@ -1,8 +1,14 @@
+ <launch>
+ 
+-<node pkg="tf2_ros" type="static_transform_publisher" name="body2camera" args="-0.04189 0.00166 0.03805 0 0 0 body camera_link"/>
++<!-- ADOMA/JITOMA playback rig: the bag's world->body poses ARE the forward
++     camera's optical poses (dominic/forward_link is a camera-style frame,
++     x right / y down / z forward). Clio and ConceptGraphs consume this data
++     with identity camera extrinsics, and the JITOMA GT boxes live in that
++     same frame. The original D455 chain (backup: robot_record_tfs.xml.d455_backup)
++     introduced a spurious ~0.5-0.8 m view-dependent displacement. -->
++<node pkg="tf2_ros" type="static_transform_publisher" name="body2camera" args="0 0 0 0 0 0 1 body camera_link"/>
+ <node pkg="tf2_ros" type="static_transform_publisher" name="body2lidar" args="-0.06069 0.00864 0.07278 0 0 0 1 body os_sensor"/>
+-<node pkg="tf2_ros" type="static_transform_publisher" name="cameralink2cameraframe" args="0.000 -0.059 0.000 0.001 -0.001 0.000 1.000 camera_link camera_aligned_depth_to_color_frame"/>
+-<node pkg="tf2_ros" type="static_transform_publisher" name="cameraframe2cameraoptical" args="0.000 0.000 0.000 -0.500 0.500 -0.500 0.500 camera_aligned_depth_to_color_frame camera_color_optical_frame"/>
++<node pkg="tf2_ros" type="static_transform_publisher" name="cameralink2cameraframe" args="0 0 0 0 0 0 1 camera_link camera_aligned_depth_to_color_frame"/>
++<node pkg="tf2_ros" type="static_transform_publisher" name="cameraframe2cameraoptical" args="0 0 0 0 0 0 1 camera_aligned_depth_to_color_frame camera_color_optical_frame"/>
+ 
+-</launch>
+\ No newline at end of file
++</launch>
+diff --git a/hydra_ros/src/input/accum_pointcloud_image_receiver.cpp b/hydra_ros/src/input/accum_pointcloud_image_receiver.cpp
+index 7a934e7..eb7a696 100644
+--- a/hydra_ros/src/input/accum_pointcloud_image_receiver.cpp
++++ b/hydra_ros/src/input/accum_pointcloud_image_receiver.cpp
+@@ -1,3 +1,4 @@
++#include <optional>
+ // Copyright (c) 2025, Autonomous Robots Lab, Norwegian University of Science and
+ // Technology All rights reserved.
+ 
+diff --git a/hydra_ros/src/input/pointcloud_image_receiver.cpp b/hydra_ros/src/input/pointcloud_image_receiver.cpp
+index 0c2fb61..a3ef797 100644
+--- a/hydra_ros/src/input/pointcloud_image_receiver.cpp
++++ b/hydra_ros/src/input/pointcloud_image_receiver.cpp
+@@ -1,3 +1,4 @@
++#include <optional>
+ // Copyright (c) 2025, Autonomous Robots Lab, Norwegian University of Science and
+ // Technology All rights reserved.
+ 
+diff --git a/hydra_ros/src/input/ros_input_module.cpp b/hydra_ros/src/input/ros_input_module.cpp
+index c8221c4..641003f 100644
+--- a/hydra_ros/src/input/ros_input_module.cpp
++++ b/hydra_ros/src/input/ros_input_module.cpp
+@@ -38,6 +38,7 @@
+ #include <config_utilities/printing.h>
+ #include <config_utilities/validation.h>
+ #include <hydra/common/global_info.h>
++#include <optional>
+ 
+ #include "hydra_ros/utils/lookup_tf.h"
+ 
+diff --git a/hydra_ros/src/utils/lookup_tf.cpp b/hydra_ros/src/utils/lookup_tf.cpp
+index 0d5a660..ee95784 100644
+--- a/hydra_ros/src/utils/lookup_tf.cpp
++++ b/hydra_ros/src/utils/lookup_tf.cpp
+@@ -38,6 +38,7 @@
+ #include <glog/logging.h>
+ #include <tf2_eigen/tf2_eigen.h>
+ #include <tf2_ros/transform_listener.h>
++#include <optional>
+ 
+ namespace hydra {
+ 
+diff --git a/hydra_ros/src/visualizer/gt_region_plugin.cpp b/hydra_ros/src/visualizer/gt_region_plugin.cpp
+index 295d8b1..7ff5b5f 100644
+--- a/hydra_ros/src/visualizer/gt_region_plugin.cpp
++++ b/hydra_ros/src/visualizer/gt_region_plugin.cpp
+@@ -45,6 +45,7 @@
+ #include <yaml-cpp/yaml.h>
+ 
+ #include <filesystem>
++#include <optional>
+ 
+ #include "hydra_ros/visualizer/colormap_utilities.h"
+ #include "hydra_ros/visualizer/polygon_utilities.h"
+diff --git a/hydra_ros/src/visualizer/polygon_utilities.cpp b/hydra_ros/src/visualizer/polygon_utilities.cpp
+index 06f36d6..de797f6 100644
+--- a/hydra_ros/src/visualizer/polygon_utilities.cpp
++++ b/hydra_ros/src/visualizer/polygon_utilities.cpp
+@@ -38,6 +38,7 @@
+ #include <hydra/utils/nearest_neighbor_utilities.h>
+ #include <spark_dsg/bounding_box_extraction.h>
+ #include <tf2_eigen/tf2_eigen.h>
++#include <optional>
+ 
+ #include "hydra_ros/utils/ear_clipping.h"
+ 

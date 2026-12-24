@@ -1,0 +1,90 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 1e5de81..7b81acd 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -67,6 +67,7 @@ target_link_libraries(
+ )
+ 
+ if(SPARK_DSG_BUILD_ZMQ AND zmq_FOUND)
++  target_link_directories(${PROJECT_NAME} PRIVATE ${zmq_LIBRARY_DIRS})
+   target_link_libraries(${PROJECT_NAME} PRIVATE ${zmq_LIBRARIES})
+   target_include_directories(${PROJECT_NAME} PRIVATE ${zmq_INCLUDE_DIRS})
+   target_sources(
+diff --git a/include/spark_dsg/dynamic_scene_graph.h b/include/spark_dsg/dynamic_scene_graph.h
+index 5282165..9854acc 100644
+--- a/include/spark_dsg/dynamic_scene_graph.h
++++ b/include/spark_dsg/dynamic_scene_graph.h
+@@ -36,6 +36,7 @@
+ #include <map>
+ #include <memory>
+ #include <type_traits>
++#include <optional>
+ 
+ #include "spark_dsg/dynamic_scene_graph_layer.h"
+ #include "spark_dsg/mesh.h"
+diff --git a/include/spark_dsg/mesh.h b/include/spark_dsg/mesh.h
+index 96e2e96..dc4b533 100644
+--- a/include/spark_dsg/mesh.h
++++ b/include/spark_dsg/mesh.h
+@@ -39,6 +39,7 @@
+ #include <array>
+ #include <cstdint>
+ #include <memory>
++#include <optional>
+ #include <string>
+ #include <unordered_set>
+ #include <vector>
+diff --git a/python/bindings/spark_dsg_bindings.cpp b/python/bindings/spark_dsg_bindings.cpp
+index 7bfe383..fd56c02 100644
+--- a/python/bindings/spark_dsg_bindings.cpp
++++ b/python/bindings/spark_dsg_bindings.cpp
+@@ -48,6 +48,7 @@
+ #include <iostream>
+ #include <sstream>
+ #include <string>
++#include <optional>
+ 
+ #include "scene_graph_iterators.h"
+ #include "zmq_bindings.h"
+diff --git a/src/dynamic_scene_graph.cpp b/src/dynamic_scene_graph.cpp
+index 1d068e1..2661a7c 100644
+--- a/src/dynamic_scene_graph.cpp
++++ b/src/dynamic_scene_graph.cpp
+@@ -35,6 +35,7 @@
+ #include "spark_dsg/dynamic_scene_graph.h"
+ 
+ #include <filesystem>
++#include <optional>
+ 
+ #include "spark_dsg/edge_attributes.h"
+ #include "spark_dsg/logging.h"
+diff --git a/src/scene_graph_node.cpp b/src/scene_graph_node.cpp
+index dc7791b..25e43f7 100644
+--- a/src/scene_graph_node.cpp
++++ b/src/scene_graph_node.cpp
+@@ -1,3 +1,4 @@
++#include <optional>
+ /* -----------------------------------------------------------------------------
+  * Copyright 2022 Massachusetts Institute of Technology.
+  * All Rights Reserved
+diff --git a/src/serialization/graph_binary_serialization.cpp b/src/serialization/graph_binary_serialization.cpp
+index dc4a7d1..6cfbeab 100644
+--- a/src/serialization/graph_binary_serialization.cpp
++++ b/src/serialization/graph_binary_serialization.cpp
+@@ -1,3 +1,4 @@
++#include <optional>
+ /* -----------------------------------------------------------------------------
+  * Copyright 2022 Massachusetts Institute of Technology.
+  * All Rights Reserved
+diff --git a/src/serialization/versioning.cpp b/src/serialization/versioning.cpp
+index d3bbf53..7b86826 100644
+--- a/src/serialization/versioning.cpp
++++ b/src/serialization/versioning.cpp
+@@ -37,6 +37,7 @@
+ #include <filesystem>
+ #include <fstream>
+ #include <sstream>
++#include <optional>
+ 
+ #include "spark_dsg/logging.h"
+ #include "spark_dsg/serialization/binary_conversions.h"
