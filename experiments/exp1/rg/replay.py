@@ -10,10 +10,11 @@ from .inputs import load_scene
 
 
 SPACE = "open_clip:ViT-H-14:laion2B-s32B-b79K"
+LOSS_LIMIT = 0.10
 THRESHOLDS = (0.1, 0.2, 0.3)
 
 
-def select(snapshot, text, vector, guard):
+def select(snapshot, text, vector):
     """Recreate the all-local prefix. IDs have no meaning across prefixes."""
     catalog = pt.ObjectCatalog(
         object_ids=tuple(snapshot["ids"].tolist()),
@@ -29,14 +30,14 @@ def select(snapshot, text, vector, guard):
                                 anchor_support_scale=0.0),
     )
     plan = pt.PorterPlanner().plan_prepared(
-        catalog, state, task, pt.ScheduleConstraints(max_information_loss_fraction=guard)
+        catalog, state, task, pt.ScheduleConstraints(max_information_loss_fraction=LOSS_LIMIT)
     )
-    if not plan.feasible or not 0 <= plan.information_loss_fraction <= guard + 1e-9:
+    if not plan.feasible or not 0 <= plan.information_loss_fraction <= LOSS_LIMIT + 1e-9:
         raise ValueError(f"{text}: infeasible plan or loss limit exceeded")
     return plan
 
 
-def evaluate_query(snapshot, query, vector, gt, guard):
+def evaluate_query(snapshot, query, vector, gt):
     n = len(snapshot["ids"])
     result = {
         "query_id": query["query_id"], "frame": query["frame"], "task": query["task_text"],
@@ -47,7 +48,7 @@ def evaluate_query(snapshot, query, vector, gt, guard):
                      top3_ids=[], iou1=0.0, iou3=0.0)
         return dict(result, vanilla=empty, porter=dict(empty, target_local_ids=[]))
 
-    plan = select(snapshot, query["query_text"], vector, guard)
+    plan = select(snapshot, query["query_text"], vector)
     positions = {int(obj): i for i, obj in enumerate(snapshot["ids"])}
     local = np.asarray([positions[obj] for obj in plan.target_local_ids], dtype=np.int64)
     if int(snapshot["payload"][local].sum()) != plan.target_payload_bytes:
@@ -108,14 +109,14 @@ def summarize(scene, queries, method, peak, tpf):
     }
 
 
-def replay(source, scene, guard):
+def replay(source, scene):
     tasks, vectors, meta, arrays, boxes, manifest, timeline = load_scene(source, scene)
     queries = []
     for task, vector in zip(tasks, vectors, strict=True):
         info = meta[task["query_id"]]
         sl = slice(info["start"], info["start"] + info["count"])
         snapshot = {k: v[sl] for k, v in arrays.items()}
-        queries.append(evaluate_query(snapshot, task, vector, boxes[task["task_text"]], guard))
+        queries.append(evaluate_query(snapshot, task, vector, boxes[task["task_text"]]))
 
     # The full-scene manifest is used for Peak only, never to select or rank objects.
     times = [timeline["query_times"][q["query_id"]] for q in queries]

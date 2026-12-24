@@ -40,12 +40,12 @@ def test_resident_only_search_and_ground_truth_does_not_influence_plan():
                 axes=np.stack([np.eye(3), np.eye(3)]))
     vector = np.array([1.0, 0.0])
     box = dict(center=[3, 0, 0], extents=[1, 1, 1], rotation=dict(w=1, x=0, y=0, z=0))
-    result = evaluate_query(snap, q, vector, [box], 0.10)
+    result = evaluate_query(snap, q, vector, [box])
     assert result["vanilla"]["iou1"] == 0 and result["vanilla"]["iou3"] == 1
     assert result["porter"]["top3_ids"] == result["porter"]["target_local_ids"] == [12]
     assert result["porter"]["iou3"] == 0
     assert result["porter"]["target_payload_bytes"] == 12
-    hit = evaluate_query(snap, q, vector, [dict(box, center=[0, 0, 0])], 0.10)
+    hit = evaluate_query(snap, q, vector, [dict(box, center=[0, 0, 0])])
     assert hit["porter"]["target_local_ids"] == [12] and hit["porter"]["iou1"] == 1
     row = summarize("test", [result, hit], "porter", 2, 1.5)
     assert row["mR@1"] == row["mR@3"] == 0.5
@@ -77,15 +77,24 @@ def test_release_opt_in_cache_and_rejection(tmp_path, monkeypatch):
 
 def test_reference_checks_can_fail_and_new_capture_still_checks_count():
     expected = json.loads(Path(cli.__file__).with_name("expected_results.json").read_bytes())
+    assert cli.LOSS_LIMIT == 0.10 and set(expected) == {"0.1"}
     rows = [dict(v, method=k, scene="cubicle") for k, v in expected["0.1"]["cubicle"].items()]
     qs = [dict(vanilla=dict(iou1=0, iou3=0), porter=dict(iou1=0, iou3=0)) for _ in range(9)]
-    cli.verify(rows, qs, 0.1)
+    cli.verify(rows, qs)
     rows[1]["peak"] += 1
     with pytest.raises(ValueError, match="peak"):
-        cli.verify(rows, qs, 0.1)
-    cli.verify(rows, qs, 0.1, new_capture=True)
+        cli.verify(rows, qs)
+    cli.verify(rows, qs, new_capture=True)
     with pytest.raises(ValueError, match="expected 9 queries"):
-        cli.verify(rows, qs[:-1], 0.1, new_capture=True)
+        cli.verify(rows, qs[:-1], new_capture=True)
+
+
+def test_table1_limit_cannot_be_overridden(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["rg", "--guard-fraction", "0.2"])
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+    assert "unrecognized arguments" in capsys.readouterr().err
 
 
 def test_no_archive_by_default(tmp_path, monkeypatch):

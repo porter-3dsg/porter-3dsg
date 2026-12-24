@@ -24,7 +24,7 @@ Expect three `PASS` lines and this table in `results/exp1/rg/g10/table.md`. The 
 | Cubicle | Vanilla | 12.9 | 22.2 | 29.6 | 149 | 260 | 2.92 |
 | Cubicle | + PORTER | 12.9 | 22.2 | 29.6 | 4 | 59 | 2.92 |
 
-**Offline.** Omit `--download` to reuse the cached ZIP, or use `--archive /path/to/porter-exp1-rg-v1.zip` without extracting it. Use `--scenes cubicle --output results/rg-cubicle` for one scene. To verify the 5% setting separately, run `python -m experiments.exp1.rg --guard-fraction 0.05` (output: `g05/`).
+**Offline.** Omit `--download` to reuse the cached ZIP, or use `--archive /path/to/porter-exp1-rg-v1.zip` without extracting it. Use `--scenes cubicle --output results/rg-cubicle` for one scene.
 
 ## What the replay measures
 

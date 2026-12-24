@@ -144,7 +144,7 @@ After [setup](#setup), run this from the repository root to download the [precom
 python -m experiments.exp1.rg --download
 ```
 
-See `results/exp1/rg/g10/table.md`. The replay plans independently at each query using observations up to that frame. Peak is estimated offline; both rows use the same recorded mapping TPF. [Replay details and full RGB-D workflow →](experiments/exp1/rg/README.md)
+See `results/exp1/rg/g10/table.md`. PORTER plans independently at each query with a 10% information-loss limit. Peak is estimated offline; both rows use the same recorded mapping TPF. [Replay details and full RGB-D workflow →](experiments/exp1/rg/README.md)
 
 ### Experiment 2: Residency under Progressive Compression (Fig. 2)
 

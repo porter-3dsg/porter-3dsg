@@ -144,7 +144,7 @@ print(plan.evict_only_ids)    # ()
 python -m experiments.exp1.rg --download
 ```
 
-结果保存在 `results/exp1/rg/g10/table.md`。每次查询都基于截至该帧的观测独立规划驻留集合。Peak 为离线估计值，两行共用同一次建图实测的 TPF。[回放细节与从 RGB-D 开始的完整流程 →](experiments/exp1/rg/README.zh-CN.md)
+结果保存在 `results/exp1/rg/g10/table.md`。PORTER 在 10% 信息损失上限下为每次查询独立规划驻留集合。Peak 为离线估计值，两行共用同一次建图实测的 TPF。[回放细节与从 RGB-D 开始的完整流程 →](experiments/exp1/rg/README.zh-CN.md)
 
 ### 实验 2：渐进压缩下的驻留决策（图 2）
 

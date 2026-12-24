@@ -24,11 +24,11 @@ python -m experiments.exp1.rg --download
 | Cubicle | Vanilla | 12.9 | 22.2 | 29.6 | 149 | 260 | 2.92 |
 | Cubicle | + PORTER | 12.9 | 22.2 | 29.6 | 4 | 59 | 2.92 |
 
-**离线运行。** 已下载时可省略 `--download`，或用 `--archive /path/to/porter-exp1-rg-v1.zip` 指定文件，无需解压。只验证单个场景可加 `--scenes cubicle --output results/rg-cubicle`。如需验证 5% 约束，运行 `python -m experiments.exp1.rg --guard-fraction 0.05`，结果另存至 `g05/`。
+**离线运行。** 已下载时可省略 `--download`，或用 `--archive /path/to/porter-exp1-rg-v1.zip` 指定文件，无需解压。只验证单个场景可加 `--scenes cubicle --output results/rg-cubicle`。
 
 ## 评测口径
 
-- **驻留决策。** 每次仅使用截至查询帧的观测重新聚类，物体 ID 只在该快照内有效。Vanilla 保留全部载荷，[PORTER](replay.py) 从相同的全本地状态独立规划。主表使用 **10% 信息损失上限**，不设字节上限。去除指令前缀的查询短语作为唯一需求，支持集合取前 5，阈值为 0.2。保留观测中每个有有效深度的掩码像素按 XYZ 共 12 字节估算。该回放不模拟跨任务的实际传输，也不测量 RAM。
+- **驻留决策。** 每次仅使用截至查询帧的观测重新聚类，物体 ID 只在该快照内有效。Vanilla 保留全部载荷，[PORTER](replay.py) 从相同的全本地状态独立规划。回放与主表均使用 **10% 信息损失上限**，不设字节上限。去除指令前缀的查询短语作为唯一需求，支持集合取前 5，阈值为 0.2。保留观测中每个有有效深度的掩码像素按 XYZ 共 12 字节估算。该回放不模拟跨任务的实际传输，也不测量 RAM。
 - **物体定位。** 仅在驻留对象中按 OpenCLIP ViT-H-14 掩码特征与文本的余弦相似度排序。前 3 名与对应的 Tier 1 真值框计算[有向框 IoU](geometry.py)（完整边长，20 万个采样点，随机种子 0）。IoU 为首位结果的平均重叠度；mR@k 对 0.1、0.2、0.3 三档阈值的命中率取平均。
 - **效率。** Objs 是查询时的平均驻留数。Peak 根据全场景各物体第 5 次保留观测的时间（不足 5 次时取最后一次）估算查询之间新增的物体数，并计入首尾时段。两行共用 Vanilla 采集时实测的 TPF，不含离线聚类、调度或传输。
 
