@@ -2,31 +2,25 @@
 
 [返回实验 1](../../README.zh-CN.md#实验-1跨建图系统的驻留管理表-1) · [English](README.md)
 
-在不同的三维场景图建图系统中，PORTER 能否在保持物体定位能力的同时，减少机器人本地驻留的载荷数量？
-
-**实验设置。** 在 [JITOMA-Bench](https://github.com/CYandYue/JITOMA_Bench) 的 Apartment、Office 和 Cubicle 三个场景中依次评估共 35 个 Tier 2 任务。对 [ConceptGraphs](https://github.com/concept-graphs/concept-graphs)、[ReasoningGraph](https://github.com/ntnu-arl/reasoning_hydra)、[Clio](https://github.com/MIT-SPARK/Clio) 和 [DAAAM](https://github.com/MIT-SPARK/DAAAM) 分别进行配对比较，接入 PORTER 前后使用相同的输入、任务顺序与建图参数。
-
-**驻留策略。** PORTER 根据任务需求选择本地驻留的载荷。载荷卸载后，物体锚点仍留在本地供后续规划使用。真值框仅用于评测。
-
-**评估指标。** 定位精度报告首个检索结果的 3D IoU，以及在 IoU 阈值 0.1、0.2、0.3 上取平均的 mRecall@1 和 mRecall@3。Objs 和 Peak 分别表示本地驻留载荷数量的均值和峰值，TPF 表示平均每帧建图耗时。
+在 [JITOMA-Bench](https://github.com/CYandYue/JITOMA_Bench) 的 Apartment、Office 和 Cubicle 三个场景中评估 35 个 Tier 2 任务。定位指标为 Top-1 3D IoU，以及在 IoU 阈值 0.1、0.2、0.3 上取平均的 mRecall@1/3。物体数只统计本地驻留的载荷，不计已卸载物体的锚点。
 
 [![表 1：四种建图系统接入 PORTER 前后的定位精度与效率](../../assets/table1.png)](../../assets/table1.png)
 
-以 Office 场景为例，接入 PORTER 后，ConceptGraphs 的平均驻留载荷数从 924 降至 128，mRecall@3 保持在 45.2%。
+## CPU 快速回放
 
-## 复现 ReasoningGraph 的两行结果
-
-在仓库根目录使用 Python 3.10+ 和 NumPy，也可复用[实验 2 的环境](../../README.zh-CN.md#环境配置)。回放只需 CPU，无需 ROS 或模型权重。
+在仓库根目录使用 Python 3.10+，安装后任选一项运行：
 
 ```bash
 python -m pip install .
+python -m experiments.exp1.cg --download
 python -m experiments.exp1.rg --download
 ```
 
-命令会下载 [`porter-exp1-rg-v1.zip`](https://github.com/porter-3dsg/porter-3dsg/releases/download/v1.1/porter-exp1-rg-v1.zip)（30.7 MiB），核验表 1 中三个场景的 Vanilla 和 +PORTER 结果。输出位于 `results/exp1/rg/g10/table.md`。
+| 建图系统 | 调度方式 | 结果 |
+| --- | --- | --- |
+| [ConceptGraphs](cg/README.zh-CN.md) | 任务切换时调度，跨任务延续驻留状态 | `results/exp1/cg/g10/table.md` |
+| [ReasoningGraph](rg/README.zh-CN.md) | 每次查询独立调度 | `results/exp1/rg/g10/table.md` |
 
-**回放口径。** 每次查询的快照包含截至该帧的观测。PORTER 从全部载荷均在本地的状态出发，在 10% 信息损失上限下独立规划，不继承上一次查询的驻留决策，也不模拟在线传输。Objs 为查询时的平均驻留数量，Peak 根据查询间新增的物体数量离线估计。两行共用原始建图时实测的 TPF。
+**驻留约束。** 两种回放统一设置 `max_information_loss_fraction=0.10`，不另设字节上限，无需针对每个场景和载荷格式单独跑 Keep-All 来校准预算。CG 在 35 次调度完成时，按当时已知载荷总字节数计算的平均卸载率为 **99.50%**。
 
-[ReasoningGraph 回放细节与从 RGB-D 开始的完整流程 →](rg/README.zh-CN.md)
-
-表 1 中 ConceptGraphs、Clio 和 DAAAM 的复现代码尚未发布。
+若以 Keep-All 峰值为基准，目标卸载 99%，先在 [CG 建图入口](cg/native/__main__.py)使用 `--calibrate-peak` 测量峰值，再用 `--budget-bytes B` 重新建图，其中 `B = peak_payload_bytes // 100`。两次调度之间，新观测仍会增加驻留量。

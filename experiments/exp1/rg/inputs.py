@@ -1,7 +1,5 @@
 """Read the release in place; no extraction, ROS, YAML or pickled arrays."""
 
-from hashlib import sha256
-from http.client import HTTPException
 from io import BytesIO
 import json
 from pathlib import Path
@@ -9,6 +7,8 @@ from urllib.request import urlopen
 from zipfile import ZipFile
 
 import numpy as np
+
+from ..archive import open_release
 
 
 ARCHIVE_NAME = "porter-exp1-rg-v1.zip"
@@ -18,25 +18,7 @@ CLIP_MODEL = "ViT-H-14/laion2B-s32B-b79K"
 
 
 def release(path: Path, download: bool) -> ZipFile:
-    missing = not path.exists()
-    if missing:
-        if not download:
-            raise SystemExit(f"Missing {path}. Use --download or supply --archive PATH.")
-        print(f"Downloading {ARCHIVE_NAME} ...", flush=True)
-        try:
-            with urlopen(ARCHIVE_URL, timeout=60) as response:
-                content = response.read(32_154_192 + 1)
-        except (OSError, HTTPException) as exc:
-            raise SystemExit(f"Download failed: {exc}. Save {ARCHIVE_URL} to {path} manually.") from exc
-    else:
-        content = path.read_bytes()
-    if sha256(content).hexdigest() != ARCHIVE_SHA256:
-        raise SystemExit(f"SHA-256 mismatch for {path}. No files changed. See {ARCHIVE_URL}")
-    if missing:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("xb") as output:
-            output.write(content)
-    return ZipFile(BytesIO(content))
+    return open_release(path, download, ARCHIVE_URL, ARCHIVE_SHA256, 32_154_192, fetch=urlopen)
 
 
 def load_scene(source: Path | ZipFile, scene: str):

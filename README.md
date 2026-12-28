@@ -30,7 +30,7 @@ A robot’s observations grow over time, but its onboard memory is finite. **POR
   - [Small Test](#small-test)
 - [Experiment](#experiment)
   - [Experiment 1: Construction-Agnostic Residency (Table 1)](#experiment-1-construction-agnostic-residency-table-1)
-    - [Quick Reproduction of the ReasoningGraph Rows](#quick-reproduction-of-the-reasoninggraph-rows)
+    - [Quick Replay: ConceptGraphs and ReasoningGraph](#quick-replay-conceptgraphs-and-reasoninggraph)
   - [Experiment 2: Residency under Progressive Compression (Fig. 2)](#experiment-2-residency-under-progressive-compression-fig-2)
     - [Quick Reproduction of Fig. 2](#quick-reproduction-of-fig-2)
     - [Rebuild from RGB-D](#rebuild-from-rgb-d)
@@ -40,7 +40,7 @@ A robot’s observations grow over time, but its onboard memory is finite. **POR
 
 Choose one path from the repository root:
 
-1. **Core library.** Run `python -m pip install .` with Python 3.10+. NumPy is the only runtime dependency, including for the [ReasoningGraph replay](#quick-reproduction-of-the-reasoninggraph-rows).
+1. **Core library.** Run `python -m pip install .` with Python 3.10+. The library and both [Experiment 1 replays](#quick-replay-conceptgraphs-and-reasoninggraph) need only NumPy.
 2. **[Small test](#small-test) and [quick Fig. 2 reproduction](#quick-reproduction-of-fig-2).** Use an isolated [Conda environment](environment.yml) for both. The small test alone needs only the core library.
 
    ```bash
@@ -126,7 +126,7 @@ Table 1 compares four builders with and without PORTER on the same trajectories 
 <p align="center">
   <a href="./assets/table1.png"><img src="./assets/table1.png" width="100%" alt="Table 1: Grounding accuracy and efficiency of four 3DSG builders with and without PORTER across three scenes."></a>
   <br>
-  <em>Table 1 · Objs and Peak report the mean and maximum number of locally resident payloads. Anchors stay on the robot after offloading.</em>
+  <em>Table 1 · Object counts refer to locally resident payloads. Anchors stay on the robot after offloading.</em>
 </p>
 
 | Upstream builder | Approach |
@@ -136,15 +136,16 @@ Table 1 compares four builders with and without PORTER on the same trajectories 
 | [Clio](https://github.com/MIT-SPARK/Clio) | Groups object primitives and regions according to the task. |
 | [DAAAM](https://github.com/MIT-SPARK/DAAAM) | Tracks and describes objects over time in a dynamic scene graph. |
 
-#### Quick Reproduction of the ReasoningGraph Rows
+#### Quick Replay: ConceptGraphs and ReasoningGraph
 
-After [setup](#setup), run this from the repository root to download the [precomputed inputs](https://github.com/porter-3dsg/porter-3dsg/releases/download/v1.1/porter-exp1-rg-v1.zip) (30.7 MiB) and verify both ReasoningGraph rows on CPU:
+After [setup](#setup), run either command on CPU. Each downloads its own inputs and uses a 10% information-loss limit.
 
 ```bash
+python -m experiments.exp1.cg --download
 python -m experiments.exp1.rg --download
 ```
 
-See `results/exp1/rg/g10/table.md`. PORTER plans independently at each query with a 10% information-loss limit. Peak is estimated offline; both rows use the same recorded mapping TPF. [Replay details and full RGB-D workflow →](experiments/exp1/rg/README.md)
+Results: `results/exp1/<cg|rg>/g10/table.md`. [ConceptGraphs: sequential replay](experiments/exp1/cg/README.md) · [ReasoningGraph: independent queries](experiments/exp1/rg/README.md)
 
 ### Experiment 2: Residency under Progressive Compression (Fig. 2)
 

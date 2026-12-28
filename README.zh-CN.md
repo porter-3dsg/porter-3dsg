@@ -30,7 +30,7 @@
   - [小测试](#小测试)
 - [实验](#实验)
   - [实验 1：跨建图系统的驻留管理（表 1）](#实验-1跨建图系统的驻留管理表-1)
-    - [快速复现 ReasoningGraph 的两行结果](#快速复现-reasoninggraph-的两行结果)
+    - [快速回放：ConceptGraphs 和 ReasoningGraph](#快速回放conceptgraphs-和-reasoninggraph)
   - [实验 2：渐进压缩下的驻留决策（图 2）](#实验-2渐进压缩下的驻留决策图-2)
     - [快速复现图 2](#快速复现图-2)
     - [从 RGB-D 重新建图](#从-rgb-d-重新建图)
@@ -40,7 +40,7 @@
 
 在仓库根目录按需选择一种方式：
 
-1. **安装核心库。** 在 Python 3.10+ 环境中执行 `python -m pip install .`。核心库和 [ReasoningGraph 快速复现](#快速复现-reasoninggraph-的两行结果)均只依赖 NumPy。
+1. **安装核心库。** 在 Python 3.10+ 环境中执行 `python -m pip install .`。核心库和[实验 1 的两种回放](#快速回放conceptgraphs-和-reasoninggraph)均只依赖 NumPy。
 2. **[小测试](#小测试)和[快速复现图 2](#快速复现图-2)。** 两者可以共用一个独立的 [Conda 环境](environment.yml)。如果只跑小测试，安装核心库即可。
 
    ```bash
@@ -126,7 +126,7 @@ print(plan.evict_only_ids)    # ()
 <p align="center">
   <a href="./assets/table1.png"><img src="./assets/table1.png" width="100%" alt="表 1：四种三维场景图建图系统在三个场景中接入 PORTER 前后的物体定位精度与效率。"></a>
   <br>
-  <em>表 1 · Objs 和 Peak 分别表示本地驻留载荷数量的均值和峰值。载荷卸载后，物体锚点仍保留在本地。</em>
+  <em>表 1 · 物体数只统计本地驻留的载荷。卸载后，物体锚点仍保留在本地。</em>
 </p>
 
 | 上游建图系统 | 方法简介 |
@@ -136,15 +136,16 @@ print(plan.evict_only_ids)    # ()
 | [Clio](https://github.com/MIT-SPARK/Clio) | 根据任务需求聚合物体片段并划分语义区域。 |
 | [DAAAM](https://github.com/MIT-SPARK/DAAAM) | 在动态场景图中持续跟踪物体并生成语义描述。 |
 
-#### 快速复现 ReasoningGraph 的两行结果
+#### 快速回放：ConceptGraphs 和 ReasoningGraph
 
-完成[环境配置](#环境配置)后，在仓库根目录运行以下命令，自动下载[预计算输入](https://github.com/porter-3dsg/porter-3dsg/releases/download/v1.1/porter-exp1-rg-v1.zip)（30.7 MiB），在 CPU 上核验表 1 的两行 ReasoningGraph 结果：
+完成[环境配置](#环境配置)后，任选一条命令在 CPU 上运行。两者分别下载所需输入，均采用 10% 信息损失上限。
 
 ```bash
+python -m experiments.exp1.cg --download
 python -m experiments.exp1.rg --download
 ```
 
-结果保存在 `results/exp1/rg/g10/table.md`。PORTER 在 10% 信息损失上限下为每次查询独立规划驻留集合。Peak 为离线估计值，两行共用同一次建图实测的 TPF。[回放细节与从 RGB-D 开始的完整流程 →](experiments/exp1/rg/README.zh-CN.md)
+结果见 `results/exp1/<cg|rg>/g10/table.md`。[ConceptGraphs：连续任务回放](experiments/exp1/cg/README.zh-CN.md) · [ReasoningGraph：独立查询回放](experiments/exp1/rg/README.zh-CN.md)
 
 ### 实验 2：渐进压缩下的驻留决策（图 2）
 
